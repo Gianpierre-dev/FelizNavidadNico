@@ -262,6 +262,14 @@ body {
   75% { transform: translateX(-2px); }
 }
 
+/* Estrellas y corazones que salen de un regalo al abrirlo; app.js los coloca y anima */
+.destello {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(14, 18, 48, .35));
+}
+
 /* Lula responde al toque con un salto */
 .lula { cursor: pointer; }
 

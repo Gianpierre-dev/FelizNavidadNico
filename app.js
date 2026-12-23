@@ -3,7 +3,21 @@ const CLAVE_PROGRESO = "navidad-nico";
 const MILISEGUNDOS_DE_ENCENDIDO = 3000;
 const SEGUNDOS_ENTRE_PRIMERA_Y_ULTIMA_LUZ = 1.3;
 const MARGEN_FIN_DE_TEXTO = 8;
-const MILISEGUNDOS_PARA_DESTAPAR = 260;
+const MILISEGUNDOS_PARA_DESTAPAR = 520;
+const DESTELLOS_POR_REGALO = 9;
+const DESTELLOS_CON_MOVIMIENTO_REDUCIDO = 5;
+const ESPACIO_SVG = "http://www.w3.org/2000/svg";
+// Lo que sale de cada regalo al abrirlo por primera vez: estrellas de la carta, corazones del deseo.
+const DESTELLOS = {
+  carta: {
+    trazo: "M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",
+    colores: ["#F2C14E", "#FFFFFF", "#F2C14E"],
+  },
+  deseo: {
+    trazo: "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z",
+    colores: ["#F29BB5", "#C2283A", "#FF6B7A"],
+  },
+};
 const MILISEGUNDOS_HASTA_LA_ESTRELLA = 1700;
 const MILISEGUNDOS_MAXIMOS_DE_CIERRE = 400;
 const SEGUNDOS_ENTRE_ADORNOS = 0.45;
@@ -146,16 +160,69 @@ function saltarLula() {
   cuerpoDeLula.animate(SALTO_DE_LULA, { duration: 620, easing: "ease-out" });
 }
 
-// La tapa se levanta primero y el cuadro sale del regalo un instante después.
-function destapar(regalo, abrir) {
+function crearDestello(trazo, color) {
+  const destello = document.createElementNS(ESPACIO_SVG, "svg");
+  destello.setAttribute("viewBox", "0 0 24 24");
+  destello.setAttribute("aria-hidden", "true");
+  destello.classList.add("destello");
+  const figura = document.createElementNS(ESPACIO_SVG, "path");
+  figura.setAttribute("d", trazo);
+  figura.setAttribute("fill", color);
+  destello.append(figura);
+  return destello;
+}
+
+// Del regalo recién abierto sale un puñado de figuras en abanico, una sola vez.
+// Con movimiento reducido no viajan: aparecen alrededor de la caja y se desvanecen.
+function soltarDestellos(regalo, { trazo, colores }) {
+  const tapa = regalo.querySelector(".tapa").getBoundingClientRect();
+  const marco = escena.getBoundingClientRect();
+  const cantidad = sinMovimiento ? DESTELLOS_CON_MOVIMIENTO_REDUCIDO : DESTELLOS_POR_REGALO;
+
+  for (let indice = 0; indice < cantidad; indice++) {
+    const destello = crearDestello(trazo, colores[indice % colores.length]);
+    const tamano = 12 + Math.random() * 12;
+    const angulo = -Math.PI / 2 + (indice / (cantidad - 1) - 0.5) * 1.9 + (Math.random() - 0.5) * 0.25;
+    const distancia = 55 + Math.random() * 70;
+    const dx = Math.cos(angulo) * distancia;
+    const dy = Math.sin(angulo) * distancia;
+    const giro = (Math.random() - 0.5) * 80;
+    destello.style.width = destello.style.height = `${tamano}px`;
+    destello.style.left = `${tapa.left + tapa.width / 2 - marco.left - tamano / 2}px`;
+    destello.style.top = `${tapa.top - marco.top - tamano / 2}px`;
+    escena.append(destello);
+
+    const quieto = `translate(${dx}px, ${dy}px)`;
+    const cuadros = sinMovimiento
+      ? [
+        { opacity: 0, transform: quieto },
+        { opacity: 1, transform: quieto, offset: 0.3 },
+        { opacity: 0, transform: quieto },
+      ]
+      // Salen rápido y frenan; después se quedan un momento a la vista y se apagan al final.
+      : [
+        { opacity: 0, transform: "translate(0, 0) scale(.3)", easing: SALIDA },
+        { opacity: 1, transform: `translate(${dx * 0.85}px, ${dy * 0.85}px) scale(1) rotate(${giro * 0.6}deg)`, offset: 0.45, easing: "ease-in" },
+        { opacity: 0, transform: `translate(${dx}px, ${dy - 18}px) scale(.7) rotate(${giro}deg)` },
+      ];
+    destello
+      .animate(cuadros, { duration: 1300 + Math.random() * 500, delay: indice * 45, fill: "both" })
+      .finished.then(() => destello.remove());
+  }
+}
+
+// La tapa se levanta, salen las estrellas o los corazones y el cuadro aparece un instante después.
+// Un regalo ya abierto se vuelve a leer sin ceremonia.
+function destapar(regalo, abrir, destellos) {
   if (destapando) return;
-  if (sinMovimiento || regalo.classList.contains("abierto")) {
+  if (regalo.classList.contains("abierto")) {
     abrir();
     return;
   }
   destapando = true;
   regalo.classList.remove("listo");
   regalo.classList.add("abierto", "destapando");
+  soltarDestellos(regalo, destellos);
   setTimeout(() => {
     destapando = false;
     abrir();
@@ -256,10 +323,10 @@ function alActivar(elemento, accion) {
   });
 }
 
-function prepararRegalo(regalo, abrir) {
+function prepararRegalo(regalo, abrir, destellos) {
   alActivar(regalo, () => {
     if (regalo.classList.contains("cerrado")) return avisarQueEstaCerrado(regalo);
-    destapar(regalo, abrir);
+    destapar(regalo, abrir, destellos);
   });
   regalo.addEventListener("animationend", () => regalo.classList.remove("niega", "destapando"));
 }
@@ -377,8 +444,8 @@ adornos.forEach((adorno, indice) => {
   alActivar(adorno, () => abrirRecuerdo(indice));
 });
 
-prepararRegalo(regaloCarta, abrirCarta);
-prepararRegalo(regaloDeseo, abrirDeseo);
+prepararRegalo(regaloCarta, abrirCarta, DESTELLOS.carta);
+prepararRegalo(regaloDeseo, abrirDeseo, DESTELLOS.deseo);
 
 botonEncender.addEventListener("click", encenderArbol);
 botonMusica.addEventListener("click", () => {
