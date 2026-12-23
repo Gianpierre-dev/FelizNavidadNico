@@ -1,0 +1,515 @@
+:root {
+  --noche: #1B2145;
+  --noche-profunda: #0E1230;
+  --baya: #C2283A;
+  --oro: #F2C14E;
+  --nieve: #EEF1FF;
+  --nieve-en-sombra: #AEB6DE;
+  --pino: #1F5A45;
+  --papel: #FFFBF5;
+  --borde-papel: #E4C9A8;
+  --salida: cubic-bezier(.16, 1, .3, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--noche-profunda);
+  color: var(--nieve);
+  font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+::selection { background: var(--oro); color: var(--noche-profunda); }
+
+[hidden] { display: none !important; }
+
+/* Escena */
+
+.escena {
+  /* Espera de adornos y regalos durante el encendido; después responden al instante */
+  --espera: 1.2s;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 460px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  overflow: hidden;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 9%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 6%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 88% 21%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 30% 17%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 6% 31%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 62% 13%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 94% 40%, #fff 50%, transparent 51%),
+    linear-gradient(180deg, var(--noche-profunda) 0%, var(--noche) 55%, #2A2F66 100%);
+  background-color: #1B2145;
+}
+.escena.lista { --espera: 0s; }
+
+.nieve-cayendo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Vidrio empañado: cubre la escena hasta que se limpia con el dedo */
+
+.vidrio {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  touch-action: none;
+  user-select: none;
+}
+.vidrio.derretido { pointer-events: none; }
+/* Con movimiento reducido el vidrio no se despeja desde un punto: se desvanece */
+.vidrio.sin-deshielo { opacity: 0; transition: opacity .4s; }
+
+.vidrio canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.vidrio-gotas { pointer-events: none; }
+
+.vidrio-pie {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 26px;
+  color: var(--noche);
+  text-align: center;
+  opacity: 0;
+  transition: opacity .8s;
+  pointer-events: none;
+}
+.vidrio.escrito .vidrio-pie { opacity: 1; }
+.vidrio.derretido .vidrio-pie { opacity: 0; transition-duration: .3s; }
+
+.vidrio-pie p {
+  margin: 0;
+  font-family: "Patrick Hand", "Comic Sans MS", cursive;
+  font-size: 1.45rem;
+}
+
+.vidrio-atajo {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--noche);
+  font: inherit;
+  font-size: .95rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.vidrio.escrito:not(.derretido) .vidrio-atajo { pointer-events: auto; }
+.vidrio-atajo:focus-visible { outline: 3px solid var(--noche); outline-offset: 2px; }
+
+.encabezado {
+  position: relative;
+  padding: 28px 20px 0;
+  text-align: center;
+  transition: opacity 1.2s ease-out .4s;
+}
+/* El nombre ya está escrito en el vidrio: el título espera detrás hasta el deshielo */
+.con-vidrio .encabezado { opacity: 0; transition: none; }
+
+.encabezado h1 {
+  margin: 0;
+  font-family: "Berkshire Swash", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 13vw, 3.6rem);
+  line-height: 1.05;
+  color: var(--oro);
+}
+
+.encabezado p {
+  margin: 6px 0 0;
+  font-size: 1.05rem;
+}
+
+.boton-musica {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--oro);
+  border-radius: 50%;
+  background: var(--noche);
+  color: var(--oro);
+  cursor: pointer;
+}
+.boton-musica:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.boton-musica[aria-pressed="true"] .tachado { display: none; }
+
+/* Árbol */
+
+.arbol {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 0;
+  isolation: isolate;
+}
+
+/* Luz que el árbol encendido echa sobre el cielo, detrás del árbol */
+.resplandor {
+  position: absolute;
+  z-index: -1;
+  inset: -10% -20% 18%;
+  background: radial-gradient(closest-side, rgba(242, 193, 78, .24), transparent);
+  opacity: 0;
+  transition: opacity 1.8s 1.2s;
+  pointer-events: none;
+}
+.encendido .resplandor { opacity: 1; }
+
+.arbol svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 60dvh;
+}
+
+/* La nieve está en sombra hasta que el árbol la ilumina */
+.suelo { fill: var(--nieve-en-sombra); transition: fill 1.6s .9s; }
+.encendido .suelo { fill: var(--nieve); }
+
+/* Luces y estrella: apagadas hasta encender el árbol.
+   --t la fija app.js según la altura: se encienden de abajo hacia arriba. */
+.luz {
+  fill: #3B456B;
+  transition: fill .5s var(--t, 0s), filter .5s var(--t, 0s);
+}
+.estrella { fill: #5C6390; transition: fill .7s 1.5s, filter .7s 1.5s; }
+
+/* --d desfasa el titileo de cada luz para que no parpadeen a la vez */
+.encendido .luz {
+  fill: var(--c);
+  filter: drop-shadow(0 0 3px var(--c));
+  animation: titilar 2.6s ease-in-out var(--d, 0s) infinite;
+}
+.encendido .estrella {
+  fill: var(--oro);
+  filter: drop-shadow(0 0 8px var(--oro));
+}
+
+@keyframes titilar {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .45; }
+}
+
+/* Adornos y regalos: a oscuras y sin responder hasta encender el árbol */
+.tocable {
+  filter: brightness(.32) saturate(.5);
+  pointer-events: none;
+  transition: filter .9s var(--salida) var(--espera);
+}
+.encendido .tocable { filter: none; pointer-events: auto; cursor: pointer; }
+.tocable:focus { outline: none; }
+.tocable:focus-visible .foco { stroke: #fff; stroke-width: 2.5; }
+
+/* La zona de foco también amplía el área que responde al toque */
+.foco { fill: none; stroke: transparent; }
+.encendido .foco { pointer-events: all; }
+
+.adorno .bola { transition: transform .2s; transform-box: fill-box; transform-origin: center; }
+.adorno:hover .bola { transform: scale(1.08); }
+.adorno.visto .bola { stroke: var(--oro); stroke-width: 2; }
+
+/* Regalos: cerrado (todavía no toca), listo (ya se puede abrir) y abierto */
+.regalo { transform-box: fill-box; transform-origin: center bottom; }
+.encendido .regalo.cerrado { filter: brightness(.68) saturate(.7); cursor: default; }
+.encendido .regalo.listo { animation: llamar 1.8s ease-in-out infinite; }
+.encendido .regalo.niega { animation: negar .4s ease-out; }
+
+.tapa {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  transition: transform .5s var(--salida);
+}
+.regalo.abierto .tapa { transform: rotate(-9deg) translate(-1px, -3px); }
+
+@keyframes llamar {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-5px); }
+}
+
+@keyframes negar {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  50% { transform: translateX(3px); }
+  75% { transform: translateX(-2px); }
+}
+
+/* Lula responde al toque con un salto */
+.lula { cursor: pointer; }
+
+.etiqueta-regalo {
+  font-family: "Atkinson Hyperlegible", sans-serif;
+  font-weight: 700;
+  font-size: 9px;
+  fill: var(--noche-profunda);
+  text-anchor: middle;
+}
+
+/* Pie */
+
+.pie {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  padding: 14px 20px 24px;
+  background: var(--nieve-en-sombra);
+  color: var(--noche);
+  text-align: center;
+  transition: background-color 1.6s .9s;
+}
+.encendido .pie { background: var(--nieve); }
+
+.boton {
+  font: inherit;
+  font-weight: 700;
+  padding: 13px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--baya);
+  color: #fff;
+  cursor: pointer;
+}
+.boton { transition: background-color .15s, transform .12s; }
+.boton:hover { background: #A81F30; }
+.boton:active { transform: scale(.96); }
+.boton:focus-visible { outline: 3px solid var(--noche); outline-offset: 3px; }
+
+/* El saludo es lo último en llegar: cierra el encendido */
+.pie .saludo {
+  margin: 0;
+  font-family: "Berkshire Swash", Georgia, serif;
+  font-size: clamp(2rem, 9vw, 2.6rem);
+  line-height: 1.15;
+  color: var(--baya);
+  animation: llegar .9s var(--salida) 2s both;
+}
+.pie .pista {
+  margin: 6px 0 0;
+  white-space: pre-line;
+  animation: llegar .9s var(--salida) 2.7s both;
+}
+.pie .pista.cierre {
+  font-family: "Patrick Hand", "Comic Sans MS", cursive;
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+
+@keyframes llegar {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* Cuadro de recuerdos: título y botón fijos, solo el cuerpo se desplaza */
+
+dialog {
+  width: min(92vw, 420px);
+  max-height: min(90dvh, 720px);
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--papel);
+  color: var(--noche);
+  overflow: hidden;
+}
+dialog[open] { display: flex; flex-direction: column; }
+/* app.js fija el origen en el adorno o regalo tocado: el cuadro sale de ahí */
+dialog { transform-origin: var(--origen-x, 50%) var(--origen-y, 50%); }
+dialog::backdrop { background: rgba(10, 12, 35, .72); }
+
+.cuadro-cabecera {
+  flex: none;
+  padding: 18px 22px 12px;
+  border-bottom: 2px dashed var(--borde-papel);
+}
+.cuadro-cabecera h2 {
+  margin: 0;
+  font-family: "Berkshire Swash", Georgia, serif;
+  font-weight: 400;
+  font-size: 1.8rem;
+  line-height: 1.15;
+  color: var(--baya);
+}
+.cuadro-cabecera p { margin: 2px 0 0; color: var(--pino); }
+
+.cuadro-cuerpo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 22px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borde-papel) transparent;
+}
+.cuadro-cuerpo:focus-visible { outline: 3px solid var(--noche); outline-offset: -3px; }
+/* Todo lo que escribe Gian va con letra de mano; pre-line respeta los saltos de los versos */
+.cuadro-cuerpo p {
+  margin: 0 0 .8em;
+  max-width: 34em;
+  font-family: "Patrick Hand", "Comic Sans MS", cursive;
+  font-size: 1.35rem;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.cuadro-foto {
+  /* La foto se muestra entera, en su proporción original */
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 30dvh;
+  margin: 0 auto 16px;
+  border: 8px solid #fff;
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(27, 33, 69, .28);
+  transform: rotate(-1.2deg);
+}
+
+.cuadro-pie {
+  position: relative;
+  flex: none;
+  padding: 12px 22px 16px;
+  border-top: 2px dashed var(--borde-papel);
+  text-align: right;
+}
+/* Velo sobre el último renglón visible mientras quede texto por leer */
+.cuadro-pie::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 2px);
+  height: 56px;
+  background: linear-gradient(to top, var(--papel), rgba(255, 251, 245, 0));
+  opacity: 0;
+  transition: opacity .25s;
+  pointer-events: none;
+}
+.hay-mas .cuadro-pie::before { opacity: 1; }
+
+/* Movimiento: todo lo que desplaza, gira o escala vive aquí */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Encendido: cada luz da un pequeño salto al prender, de abajo hacia arriba */
+  .luz, .estrella { transform-box: fill-box; transform-origin: center; }
+  .encendido .luz {
+    animation:
+      prender .6s var(--salida) var(--t, 0s),
+      titilar 2.6s ease-in-out calc(var(--t, 0s) + .6s + var(--d, 0s)) infinite;
+  }
+  .encendido .estrella {
+    animation:
+      latir 3.6s ease-in-out 2.4s infinite,
+      destello .9s var(--salida) 1.5s;
+  }
+
+  /* Al abrir el último regalo, las luces repiten la ola y la estrella vuelve a destellar */
+  .celebra .luz { animation-name: ola, titilar; }
+  .celebra .estrella { animation-name: latir, destello-final; }
+
+  /* Los adornos que faltan abrir se mecen colgados de su gancho; los vistos descansan */
+  .adorno { transform-box: fill-box; transform-origin: center top; }
+  .lista .adorno:not(.visto) { animation: mecer 3.8s ease-in-out var(--m, 0s) infinite; }
+
+  .regalo.destapando .tapa { animation: destapar .55s var(--salida); }
+
+  .lula-cabeza { transform-origin: 238px 362px; }
+  .lista .lula-cabeza { animation: ladear 8s ease-in-out 2s infinite; }
+
+  /* El cuadro sale del adorno o regalo tocado y vuelve a él al cerrar, más rápido */
+  dialog[open] { animation: salir-del-arbol .45s var(--salida); }
+  dialog[open]::backdrop { animation: oscurecer .35s ease-out; }
+  dialog.cerrando { animation: volver-al-arbol .2s ease-in forwards; }
+  dialog.cerrando::backdrop { animation: aclarar .2s ease-in forwards; }
+
+  /* La foto se posa como una polaroid y los versos llegan estrofa a estrofa */
+  dialog[open] .cuadro-foto { animation: posar .7s var(--salida) .12s backwards; }
+  dialog[open] .cuadro-cuerpo p {
+    animation: escribir .6s var(--salida) calc(.25s + var(--i, 0) * .09s) backwards;
+  }
+}
+
+@keyframes prender { 40% { transform: scale(1.7); } }
+@keyframes ola { 40% { transform: scale(1.7); } }
+@keyframes destello { 35% { transform: scale(1.45) rotate(12deg); } }
+@keyframes destello-final { 35% { transform: scale(1.45) rotate(12deg); } }
+@keyframes latir { 50% { transform: scale(1.06); } }
+
+@keyframes mecer {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(3deg); }
+  75% { transform: rotate(-3deg); }
+}
+
+@keyframes destapar {
+  0% { transform: none; }
+  45% { transform: rotate(-20deg) translate(-2px, -10px); }
+}
+
+@keyframes ladear {
+  0%, 72%, 100% { transform: rotate(0); }
+  79%, 92% { transform: rotate(-9deg); }
+}
+
+@keyframes salir-del-arbol { from { opacity: 0; transform: scale(.45); } }
+@keyframes volver-al-arbol { to { opacity: 0; transform: scale(.6); } }
+@keyframes oscurecer { from { opacity: 0; } }
+@keyframes aclarar { to { opacity: 0; } }
+@keyframes aparecer { from { opacity: 0; } }
+@keyframes posar { from { opacity: 0; transform: translateY(-14px) rotate(-7deg) scale(1.04); } }
+@keyframes escribir { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Sin desplazamientos, pero no sin transición: el cuadro se funde al abrir y al cerrar,
+     y la foto y los versos llegan uno tras otro */
+  dialog[open], dialog[open]::backdrop { animation: aparecer .4s ease-out; }
+  dialog[open] .cuadro-foto { animation: aparecer .6s ease-out .15s backwards; }
+  dialog[open] .cuadro-cuerpo p {
+    animation: aparecer .6s ease-out calc(.3s + var(--i, 0) * .12s) backwards;
+  }
+  dialog.cerrando, dialog.cerrando::backdrop { animation: aclarar .2s ease-in forwards; }
+
+  .encendido .luz,
+  .encendido .regalo.listo,
+  .encendido .regalo.niega,
+  .pie .saludo,
+  .pie .pista { animation: none; }
+
+  .luz, .estrella, .tocable, .suelo, .pie, .resplandor, .encabezado {
+    transition-duration: .4s;
+    transition-delay: 0s;
+  }
+  .adorno .bola, .tapa { transition: none; }
+
+  /* Sin el salto, un aro dorado indica qué regalo ya se puede abrir */
+  .encendido .regalo.listo .foco { stroke: var(--oro); stroke-width: 2; }
+}
