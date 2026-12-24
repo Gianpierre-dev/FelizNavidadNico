@@ -1,52 +1,52 @@
 // Todo lo que se lee en la página está aquí. Edita este archivo y recarga.
-// Los textos son versos por defecto: cámbialos por los tuyos cuando quieras.
 // Dentro de un párrafo, \n es un salto de línea (un verso nuevo).
 
 const CONTENIDO = {
   // Última línea: aparece al pie cuando ya abrió los adornos y los dos regalos.
   cierre: "Ya lo abriste todo.\nLo que falta te lo digo en persona.",
 
-  // Un recuerdo por adorno, de arriba hacia abajo en el árbol.
+  // Un poema repartido en los cinco adornos, de arriba hacia abajo en el árbol.
+  // Los versos largos se cortan en las pausas para que se lean bien en el celular.
   // "detalle" y "foto" son opcionales: borra la línea si no hacen falta.
   recuerdos: [
     {
-      titulo: "La mano en la cara",
+      titulo: "Mi mayor regalo",
       foto: { archivo: "img/juntos-1.jpg", descripcion: "Los dos de noche en un parque; ella se tapa la cara con la mano" },
       parrafos: [
-        "Te tapaste la cara con la mano,\ncomo si la belleza pudiera esconderse.",
-        "Es el único error que te conozco:\ncreer que una mano alcanza.",
+        "No busco regalos debajo de un árbol,\nsolo luzco el encanto\nque dejan tus labios;",
+        "eres mi faro de luz\nen cualquier día nublado\ny tenerte conmigo\nes mi mayor regalo.",
       ],
     },
     {
-      titulo: "Otra vez no",
+      titulo: "Tu mirada",
       foto: { archivo: "img/juntos-2.jpg", descripcion: "Los dos al anochecer; ella se tapa la cara con la mano" },
       parrafos: [
-        "Dices que sales mal en las fotos.\nYo creo que las fotos salen mal contigo:",
-        "ninguna cámara ha aprendido todavía\na mirarte como te miro yo.",
+        "Condenado a tu mirada,\nsolo una aurora boreal\ncompite con el destello mágico\nde tu aura real;",
+        "contento de estar contigo\nen las buenas y aún más en las malas,\nhagas lo que hagas,\nsiempre estaré firme para apoyar.",
       ],
     },
     {
-      titulo: "Detrás de una botella",
+      titulo: "Un brindis sin final",
       foto: { archivo: "img/juntos-3.jpg", descripcion: "Los dos abrazados; ella se esconde detrás de una botella" },
       parrafos: [
-        "Esta vez te escondiste tras una botella.\nAdmiro tu constancia.",
-        "Yo también soy constante:\nsigo sonriendo cada vez que lo intentas.",
+        "Me encanta lo recíproco\ny lo lindo que se está formando,\nhoy un friki brindis\nsin fin y sin final\nfinamente se dará;",
+        "honrado de estar invitado,\nhechizado, embobado, enamorado,\nsolo quiero decirte que te amo\ny esta noche en mi memoria quedará.",
       ],
     },
     {
-      titulo: "Tan cerca",
+      titulo: "Juntos",
       foto: { archivo: "img/juntos-4.jpg", descripcion: "Los dos muy de cerca, con las cabezas juntas" },
       parrafos: [
-        "De tan cerca no se ve casi nada:\nun ojo tuyo, un ojo mío, tu pelo en medio.",
-        "Y sin embargo es la foto\nen la que mejor se nos entiende.",
+        "En esta Navidad nadie vio la edad\nni la novedad,\nsolo que estamos juntos\nen plena actividad:",
+        "cinco meses pronto a tu lado\nse harán realidad.",
       ],
     },
     {
-      titulo: "Media cara",
+      titulo: "Un año nuevo a tu abrigo",
       foto: { archivo: "img/juntos-5.jpg", descripcion: "Los dos recostados; ella se tapa media cara con la mano" },
       parrafos: [
-        "Aquí solo escondiste la mitad.\nLo cuento como una victoria.",
-        "A este paso, alguna Navidad\nme dejarás la foto entera.",
+        "No sabes lo emocionado y alocado\nque me tienes por estar contigo,",
+        "voy saliendo del lío\npara empezar un año nuevo\na tu abrigo.",
       ],
     },
   ],
