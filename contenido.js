@@ -57,9 +57,9 @@ const CONTENIDO = {
     detalle: "Una carta para ti",
     parrafos: [
       "Nico:",
-      "Me pediste que no te regalara nada.\nObedecí a mi manera,\nque es la única manera\nen que sé obedecerte.",
-      "No compré nada.\nLo comprado se envuelve, se abre y se olvida.\nEsto lo hice yo,\ncon el tiempo que no me sobraba.",
-      "Dicen que la Navidad es para pedir.\nYo este año no pido nada:\nya llegaste.",
+      "Es nuestra primera Navidad,\ny todavía me cuesta creer que sea verdad:\nque entre tanta gente y tanta ciudad\nme tocara a mí tu claridad.",
+      "Tú, que sabes tanto de pieles,\nexplícame por qué la mía\nse eriza cuando vienes.",
+      "Dicen que la Navidad es para pedir;\nyo este año no tengo qué escribir:\nlo que quería llegó en julio\ny sigue aquí.",
       "Feliz Navidad.",
       "Gian",
     ],
